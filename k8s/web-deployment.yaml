@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: notes-web
-          image: b0g3y/notes-app:1.0
+          image: b0g3y/notes-app:1.1
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
