@@ -34,16 +34,20 @@ def db():
 
 
 def init_db():
+    """Create the table once. Several replicas start at the same time, so the
+    DDL runs under a PostgreSQL advisory lock; otherwise two concurrent
+    CREATE TABLE IF NOT EXISTS statements can fail with a duplicate key error."""
     for attempt in range(30):
         try:
             with db() as conn, conn.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(4242)")
                 cur.execute("""CREATE TABLE IF NOT EXISTS notes (
                                  id SERIAL PRIMARY KEY,
                                  title VARCHAR(120) NOT NULL,
                                  body TEXT NOT NULL,
                                  created_at TIMESTAMP NOT NULL DEFAULT NOW())""")
             return
-        except psycopg2.OperationalError:
+        except psycopg2.Error:
             time.sleep(2)
 
 
