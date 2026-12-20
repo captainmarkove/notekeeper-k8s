@@ -12,7 +12,7 @@ pipeline {
             steps {
                 script {
                     docker.withRegistry('https://index.docker.io/v1/', 'dockerhub-credentials') {
-                        def img = docker.build("${IMAGE}:1.0", 'app')
+                        def img = docker.build("${IMAGE}:1.1", 'app')
                         img.push()
                         img.push('latest')
                     }

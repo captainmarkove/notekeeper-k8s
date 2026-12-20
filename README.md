@@ -4,7 +4,7 @@ A Flask notes application with a PostgreSQL database deployed to Minikube.
 
 | Path | Content |
 |---|---|
-| `app/` | application code, requirements and Dockerfile (image `b0g3y/notes-app:1.0`) |
+| `app/` | application code, requirements and Dockerfile (image `b0g3y/notes-app:1.1`) |
 | `k8s/postgres-pv-pvc.yaml` | PersistentVolume and PersistentVolumeClaim for the database |
 | `k8s/postgres-deployment.yaml`, `k8s/postgres-service.yaml` | database Deployment (1 replica) and Service |
 | `k8s/web-deployment.yaml`, `k8s/web-service.yaml` | web Deployment and NodePort Service (30080) |
