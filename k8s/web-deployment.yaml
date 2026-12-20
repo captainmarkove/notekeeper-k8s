@@ -1,0 +1,60 @@
+# Web server: the NoteKeeper image built from app/Dockerfile and pushed to DockerHub.
+# The replica count is managed by the HorizontalPodAutoscaler in web-hpa.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes-web
+  labels:
+    app: notes-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notes-web
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: notes-web
+    spec:
+      containers:
+        - name: notes-web
+          image: b0g3y/notes-app:1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: DB_NAME
+              value: notesdb
+            - name: DB_USER
+              value: notes
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: password
+          resources:
+            requests:
+              cpu: 100m
+              memory: 100Mi       # HPA memory utilisation is measured against this
+            limits:
+              cpu: 500m
+              memory: 400Mi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10

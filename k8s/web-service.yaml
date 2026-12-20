@@ -1,0 +1,17 @@
+# NodePort service: load balances incoming traffic across all notes-web pods
+# and exposes the application on port 30080 of the Minikube node.
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-web
+  labels:
+    app: notes-web
+spec:
+  type: NodePort
+  selector:
+    app: notes-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+      nodePort: 30080
